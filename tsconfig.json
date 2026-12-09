@@ -1,5 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+  "compilerOptions": { "types": ["node", "vite/client"] },
+  "exclude": ["dist", "coverage", "playwright-report", "test-results"]
 }
