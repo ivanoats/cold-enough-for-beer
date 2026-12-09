@@ -1,5 +1,4 @@
 :root {
-  color-scheme: light dark;
   --color-paper: var(--colors-surface-100);
   --color-paper-2: var(--colors-surface-200);
   --color-rule: var(--colors-border);

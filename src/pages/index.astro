@@ -1,6 +1,7 @@
 ---
 import { LocateFixed, Snowflake, Thermometer, ArrowUpRight, Download, MapPin } from '@lucide/astro'
 import { button, fieldInput } from '../../styled-system/recipes'
+import verdantTheme from '@sustainablewebsites/verdant-design/theme-toggle.js?raw'
 import { CUTOFF_F } from '../lib/weather'
 import '../styles/app.css'
 ---
@@ -10,7 +11,9 @@ import '../styles/app.css'
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Check your local temperature to see if it’s cold enough to keep beer outside." />
-    <meta name="theme-color" content="#faf8f3" />
+    <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15140f" media="(prefers-color-scheme: dark)" />
+    <script is:inline set:html={verdantTheme}></script>
     <link rel="icon" type="image/png" href="/images/coldout-192.png" />
     <link rel="apple-touch-icon" href="/images/coldout-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -87,6 +90,15 @@ import '../styles/app.css'
         <a href="https://www.facebook.com/coldbeveragesoutside/">Facebook</a>
         <button type="button" id="install" hidden><Download size={16} aria-hidden="true" /> Install app</button>
       </div>
+      <fieldset class="theme-picker">
+        <legend class="visually-hidden">Color theme</legend>
+        {['System', 'Light', 'Dark'].map((theme) => (
+          <label>
+            <input class="visually-hidden" type="radio" name="theme-preference" value={theme.toLowerCase()} checked={theme === 'System'} />
+            <span>{theme}</span>
+          </label>
+        ))}
+      </fieldset>
       <p id="share-status" class="share-status" role="status"></p>
     </footer>
     <script src="../lib/app.ts"></script>
