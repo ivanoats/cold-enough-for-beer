@@ -1,3 +1,4 @@
+export const FREEZING_WARNING_F = 32
 export const CUTOFF_F = 46
 
 export type Unit = 'F' | 'C'

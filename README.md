@@ -1,6 +1,6 @@
 # Is it cold enough to store beer outside?
 
-[ColdOut.beer](https://coldout.beer) compares the latest nearby National Weather Service observation with a 46°F cutoff. Use browser geolocation or enter a U.S. ZIP code. The interface uses Astro, TypeScript, PandaCSS, and the [Verdant Design System](https://verdant-design.org).
+[ColdOut.beer](https://coldout.beer) uses the latest nearby National Weather Service observation to check for porch weather above 32°F and up to 46°F. Use browser geolocation or enter a U.S. ZIP code. The interface uses Astro, TypeScript, PandaCSS, and the [Verdant Design System](https://verdant-design.org).
 
 Use Node.js 24.
 

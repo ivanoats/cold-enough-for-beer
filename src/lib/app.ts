@@ -1,4 +1,4 @@
-import { CUTOFF_F, currentWeather, fahrenheit, findZip, formatTemperature, WeatherError } from './weather'
+import { CUTOFF_F, FREEZING_WARNING_F, currentWeather, fahrenheit, findZip, formatTemperature, WeatherError } from './weather'
 import type { Coordinates, Reading, Unit } from './weather'
 
 const locate = document.querySelector<HTMLButtonElement>('#locate')!
@@ -33,8 +33,8 @@ let stored = Boolean(reading)
 
 function render() {
   document.querySelector('#cutoff')!.textContent = unit === 'C'
-    ? `≈${formatTemperature((CUTOFF_F - 32) * 5 / 9, 'C')}`
-    : `${CUTOFF_F}°F`
+    ? `0 to ≈${formatTemperature((CUTOFF_F - 32) * 5 / 9, 'C')}`
+    : `${FREEZING_WARNING_F}–${CUTOFF_F}°F`
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit))
   }
@@ -43,9 +43,14 @@ function render() {
 
   document.querySelector('#place')!.textContent = reading.place
   document.querySelector('#temperature')!.textContent = formatTemperature(reading.celsius, unit)
-  document.querySelector('#verdict')!.textContent = fahrenheit(reading.celsius) <= CUTOFF_F + 1e-8
-    ? 'HELL YEAH!'
-    : '🌴 Too warm! No way, José'
+  const temperatureF = fahrenheit(reading.celsius)
+  let verdict = 'HELL YEAH!'
+  if (temperatureF <= FREEZING_WARNING_F) {
+    verdict = 'That beverage is beyond frosty, it’s ice!'
+  } else if (temperatureF > CUTOFF_F + 1e-8) {
+    verdict = '🌴 Too warm! No way, José'
+  }
+  document.querySelector('#verdict')!.textContent = verdict
   const observed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(reading.observed))
   document.querySelector('#observed')!.textContent = `${stored ? 'Last saved reading' : 'Observed'} on ${observed}`
 }

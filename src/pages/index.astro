@@ -2,7 +2,7 @@
 import { LocateFixed, Snowflake, Thermometer, ArrowUpRight, Download, MapPin } from '@lucide/astro'
 import { button, fieldInput } from '../../styled-system/recipes'
 import verdantTheme from '@sustainablewebsites/verdant-design/theme-toggle.js?raw'
-import { CUTOFF_F } from '../lib/weather'
+import { CUTOFF_F, FREEZING_WARNING_F } from '../lib/weather'
 import '../styles/app.css'
 ---
 <!doctype html>
@@ -72,11 +72,11 @@ import '../styles/app.css'
       <aside class="threshold" aria-labelledby="threshold-title">
         <div class="threshold-value">
           <Thermometer size={26} aria-hidden="true" />
-          <strong id="cutoff">{CUTOFF_F}°F</strong>
+          <strong id="cutoff">{FREEZING_WARNING_F}–{CUTOFF_F}°F</strong>
         </div>
         <div class="threshold-copy">
-          <h2 id="threshold-title">The outdoor cutoff</h2>
-          <p>ColdOut calls it porch weather at {CUTOFF_F}°F or colder.</p>
+          <h2 id="threshold-title">Porch weather</h2>
+          <p>Above {FREEZING_WARNING_F}°F and up to {CUTOFF_F}°F. At {FREEZING_WARNING_F}°F or below, bring it inside.</p>
         </div>
         <a href="https://www.brewersassociation.org/educational-publications/best-practices-guide-to-quality-craft-beer/" class="source">Beer storage guide <ArrowUpRight size={15} aria-hidden="true" /></a>
       </aside>
