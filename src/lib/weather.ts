@@ -52,15 +52,21 @@ export async function currentWeather({ latitude, longitude }: Coordinates, label
   try {
     const { features } = await getJson<{ features: Station[] }>(point.properties.observationStations)
     // Nearby stations can omit temperature, even when they report other conditions.
-    const readings = await Promise.allSettled(features.slice(0, 3).map(async ({ properties }) => {
-      const url = `${base}/stations/${encodeURIComponent(properties.stationIdentifier)}/observations/latest`
-      const { properties: { temperature, timestamp } } = await getJson<Observation>(url)
-      const age = Date.now() - Date.parse(timestamp)
-      if (temperature.value === null || !Number.isFinite(temperature.value) || !Number.isFinite(age) || age > 3 * 60 * 60 * 1000) return null
-      return { celsius: temperature.value, observed: timestamp, place: label ?? properties.name }
-    }))
-    for (const result of readings) {
-      if (result.status === 'fulfilled' && result.value) return result.value
+    // Start lookups together, then prefer the closest usable reading.
+    const readings = features.slice(0, 3).map(async ({ properties }) => {
+      try {
+        const url = `${base}/stations/${encodeURIComponent(properties.stationIdentifier)}/observations/latest`
+        const { properties: { temperature, timestamp } } = await getJson<Observation>(url)
+        const age = Date.now() - Date.parse(timestamp)
+        if (temperature.value === null || !Number.isFinite(temperature.value) || !Number.isFinite(age) || age > 3 * 60 * 60 * 1000) return null
+        return { celsius: temperature.value, observed: timestamp, place: label ?? properties.name }
+      } catch {
+        return null
+      }
+    })
+    for (const pending of readings) {
+      const reading = await pending
+      if (reading) return reading
     }
   } catch {
     throw new WeatherError('Weather stations are unavailable right now. Try again shortly.')

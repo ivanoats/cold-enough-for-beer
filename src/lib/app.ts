@@ -32,9 +32,9 @@ let reading = savedReading()
 let stored = Boolean(reading)
 
 function render() {
-  const cutoff = formatTemperature((CUTOFF_F - 32) * 5 / 9, unit)
-  document.querySelector('#cutoff')!.textContent = cutoff
-  document.querySelector('#cutoff-copy')!.textContent = cutoff
+  document.querySelector('#cutoff')!.textContent = unit === 'C'
+    ? `≈${formatTemperature((CUTOFF_F - 32) * 5 / 9, 'C')}`
+    : `${CUTOFF_F}°F`
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit))
   }
