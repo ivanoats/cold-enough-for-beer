@@ -4,6 +4,8 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 const dist = new URL('../dist/', import.meta.url)
 const paths = (await readdir(dist, { recursive: true }))
   .filter((path) => /^(index\.html|manifest\.webmanifest|_astro\/.+\.(?:css|js)|images\/.+\.(?:png|webp))$/.test(path))
+  // Precache the initial scene only. The rotation fetches other scenes on demand.
+  .filter((path) => !path.startsWith('images/porches/') || path === 'images/porches/craftsman-320.webp')
   .sort()
 const hash = createHash('sha256')
 for (const path of paths) hash.update(await readFile(new URL(path, dist)))
@@ -36,6 +38,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return
   if (request.mode === 'navigate' && url.pathname === '/') {
     event.respondWith(fetch(request).catch(async () => (await caches.open(cacheName)).match('/')))
+  } else if (url.pathname === '/images/porches/craftsman-500.webp') {
+    event.respondWith(fetch(request).catch(async () =>
+      (await caches.open(cacheName)).match('/images/porches/craftsman-320.webp')
+    ))
   } else if (shell.includes(url.pathname)) {
     event.respondWith(caches.open(cacheName).then(async (cache) =>
       (await cache.match(url.pathname)) ?? fetch(request)
