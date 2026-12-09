@@ -44,8 +44,8 @@ function render() {
   document.querySelector('#place')!.textContent = reading.place
   document.querySelector('#temperature')!.textContent = formatTemperature(reading.celsius, unit)
   document.querySelector('#verdict')!.textContent = fahrenheit(reading.celsius) <= CUTOFF_F + 1e-8
-    ? 'Cold enough'
-    : 'Too warm'
+    ? 'HELL YEAH!'
+    : 'No way, José.'
   const observed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(reading.observed))
   document.querySelector('#observed')!.textContent = `${stored ? 'Last saved reading' : 'Observed'} on ${observed}`
 }
