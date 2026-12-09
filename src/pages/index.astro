@@ -3,7 +3,11 @@ import { LocateFixed, Snowflake, Thermometer, ArrowUpRight, Download, MapPin } f
 import { button, fieldInput } from '../../styled-system/recipes'
 import verdantTheme from '@sustainablewebsites/verdant-design/theme-toggle.js?raw'
 import { CUTOFF_F, FREEZING_WARNING_F } from '../lib/weather'
+import { porchPhotos, porchPhotoSizes, porchPhotoSources } from '../lib/porch-photos'
 import '../styles/app.css'
+
+const firstPhoto = porchPhotos[0]
+const firstPhotoSources = porchPhotoSources(firstPhoto.name)
 ---
 <!doctype html>
 <html lang="en">
@@ -64,10 +68,10 @@ import '../styles/app.css'
           </div>
           <noscript><p class="no-script">Enable JavaScript to check your local temperature.</p></noscript>
         </div>
-        <picture class="porch-photo">
-          <source media="(max-width: 540px)" srcset="/images/winter-beer-small.webp" />
-          <img src="/images/winter-beer.webp" alt="A green beer can resting on a snowy stump in the mountains" width="960" height="640" fetchpriority="high" />
-        </picture>
+        <div class="porch-photo">
+          <img {...firstPhotoSources} sizes={porchPhotoSizes} alt={firstPhoto.alt} width="500" height="442" fetchpriority="high" style={{ objectPosition: firstPhoto.position }} />
+          <button type="button" id="porch-rotation-toggle" hidden>Pause photos</button>
+        </div>
       </section>
 
       <aside class="threshold" aria-labelledby="threshold-title">
@@ -103,6 +107,7 @@ import '../styles/app.css'
       <p id="share-status" class="share-status" role="status"></p>
     </footer>
     <script src="../lib/app.ts"></script>
+    <script src="../lib/porch-rotation.ts"></script>
     <style is:global>
       html, body { overflow-x: clip; }
     </style>

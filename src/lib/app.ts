@@ -195,5 +195,10 @@ if (!navigator.onLine) showMessage('You’re offline. Reconnect to check the cur
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   // A restricted browser can still use the online temperature checker.
-  void navigator.serviceWorker.register('/sw.js').catch(() => {})
+  const initialPhoto = document.querySelector<HTMLImageElement>('.porch-photo img')!
+  void navigator.serviceWorker.register('/sw.js').then(async () => {
+    await initialPhoto.decode()
+    const { active } = await navigator.serviceWorker.ready
+    active?.postMessage({ type: 'cache-initial-porch-photo', url: initialPhoto.currentSrc })
+  }).catch(() => {})
 }
