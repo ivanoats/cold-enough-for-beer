@@ -116,10 +116,21 @@ it.each([true, false])('offers a link when clipboard access is %s', async allowe
 
 it('exposes an available installation prompt and registers the production service worker', async () => {
   const register = vi.fn().mockResolvedValue({})
+  const postMessage = vi.fn()
+  const image = element<HTMLImageElement>('.porch-photo img')
+  const url = 'https://coldout.beer/images/porches/craftsman-320.webp'
+  Object.defineProperties(image, {
+    decode: { value: vi.fn().mockResolvedValue(undefined) },
+    currentSrc: { value: url },
+  })
   vi.stubEnv('PROD', true)
-  vi.stubGlobal('navigator', { onLine: true, serviceWorker: { register } })
+  vi.stubGlobal('navigator', {
+    onLine: true,
+    serviceWorker: { register, ready: Promise.resolve({ active: { postMessage } }) },
+  })
   await import('../../src/lib/app')
   expect(register).toHaveBeenCalledWith('/sw.js')
+  await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith({ type: 'cache-initial-porch-photo', url }))
   const prompt = vi.fn().mockResolvedValue(undefined)
   const event = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt })
   window.dispatchEvent(event)

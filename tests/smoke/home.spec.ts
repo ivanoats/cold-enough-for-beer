@@ -18,6 +18,7 @@ async function mockWeather(page: Page, celsius: number) {
 
 test('mobile ZIP lookup, settings, and offline reload', async ({ page, context }) => {
   await page.setViewportSize({ width: 375, height: 820 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await mockWeather(page, 4)
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Is it cold enough for beer?' })).toBeVisible()
@@ -38,9 +39,14 @@ test('mobile ZIP lookup, settings, and offline reload', async ({ page, context }
   await expect(page.locator('html')).toHaveAttribute('data-theme-resolved', 'dark')
 
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  await page.waitForFunction(async () => {
+    const photo = document.querySelector<HTMLImageElement>('.porch-photo img')!
+    return Boolean(await caches.match(new URL(photo.currentSrc).pathname))
+  })
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByText('Last saved reading', { exact: false })).toBeVisible()
+  await page.locator('.porch-photo img').evaluate(img => (img as HTMLImageElement).decode())
   await expect(page.locator('#temperature')).toHaveText('4°C')
   await expect(page.locator('html')).toHaveAttribute('data-theme-resolved', 'dark')
 })
