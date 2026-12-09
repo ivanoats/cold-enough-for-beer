@@ -118,6 +118,34 @@ form.addEventListener('submit', (event) => {
   })
 })
 
+const share = document.querySelector<HTMLButtonElement>('#share')!
+const shareStatus = document.querySelector<HTMLElement>('#share-status')!
+const shareData = {
+  title: 'ColdOut.beer',
+  text: 'Is it cold enough for beer outside?',
+  url: 'https://coldout.beer/',
+}
+
+share.hidden = false
+share.addEventListener('click', async () => {
+  shareStatus.textContent = ''
+  if (navigator.share && (navigator.canShare?.(shareData) ?? true)) {
+    try {
+      await navigator.share(shareData)
+      return
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(shareData.url)
+    shareStatus.textContent = 'Link copied.'
+  } catch {
+    shareStatus.textContent = `Copy this link to share it: ${shareData.url}`
+  }
+})
+
 interface InstallPrompt extends Event {
   prompt(): Promise<unknown>
 }

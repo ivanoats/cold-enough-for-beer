@@ -83,10 +83,11 @@ import '../styles/app.css'
       <span>Made with love by <a href="https://www.ivanstorck.com/">Ivan Storck</a></span>
       <div class="footer-links">
         <a href="https://www.weather.gov/">National Weather Service</a>
-        <a href="https://twitter.com/share?url=https%3A%2F%2Fcoldout.beer&amp;text=Is%20it%20cold%20enough%20for%20beer%20outside%3F">Share</a>
+        <button type="button" id="share" hidden>Share</button>
         <a href="https://www.facebook.com/coldbeveragesoutside/">Facebook</a>
         <button type="button" id="install" hidden><Download size={16} aria-hidden="true" /> Install app</button>
       </div>
+      <p id="share-status" class="share-status" role="status"></p>
     </footer>
     <script src="../lib/app.ts"></script>
     <style is:global>
