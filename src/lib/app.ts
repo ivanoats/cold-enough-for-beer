@@ -8,6 +8,9 @@ const submit = form.querySelector<HTMLButtonElement>('button')!
 const unitButtons = document.querySelectorAll<HTMLButtonElement>('button[data-unit]')
 const readingPanel = document.querySelector<HTMLElement>('#reading')!
 const message = document.querySelector<HTMLElement>('#message')!
+const messageText = document.querySelector<HTMLElement>('#message-text')!
+const verdictText = document.querySelector<HTMLElement>('#verdict-text')!
+const verdictPalm = document.querySelector<HTMLElement>('.verdict-palm')!
 const install = document.querySelector<HTMLButtonElement>('#install')!
 const storageKey = 'coldout-reading'
 
@@ -31,7 +34,7 @@ let unit: Unit = readStorage('coldout-unit') === 'C' ? 'C' : 'F'
 let reading = savedReading()
 let stored = Boolean(reading)
 
-function render() {
+function render(animateVerdict = false) {
   document.querySelector('#cutoff')!.textContent = unit === 'C'
     ? `0 to ≈${formatTemperature((CUTOFF_F - 32) * 5 / 9, 'C')}`
     : `${FREEZING_WARNING_F}–${CUTOFF_F}°F`
@@ -44,20 +47,25 @@ function render() {
   document.querySelector('#place')!.textContent = reading.place
   document.querySelector('#temperature')!.textContent = formatTemperature(reading.celsius, unit)
   const temperatureF = fahrenheit(reading.celsius)
+  let mood = 'porch'
   let verdict = 'HELL YEAH!'
   if (temperatureF <= FREEZING_WARNING_F) {
+    mood = 'cold'
     verdict = 'That beverage is beyond frosty, it’s ice!'
   } else if (temperatureF > CUTOFF_F + 1e-8) {
-    verdict = '🌴 Too warm! No way, José'
+    mood = 'warm'
+    verdict = ' Too warm! No way, José'
   }
-  document.querySelector('#verdict')!.textContent = verdict
+  verdictPalm.hidden = mood !== 'warm'
+  verdictText.textContent = verdict
+  if (animateVerdict) readingPanel.dataset.animate = mood
   const observed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(reading.observed))
   document.querySelector('#observed')!.textContent = `${stored ? 'Last saved reading' : 'Observed'} on ${observed}`
 }
 
 function showMessage(text: string, error = false) {
   message.dataset.error = String(error)
-  message.textContent = text
+  messageText.textContent = text
   message.hidden = !text
 }
 
@@ -85,6 +93,8 @@ async function check(label: string, getReading: () => Promise<Reading>) {
   }
   locate.disabled = submit.disabled = true
   readingPanel.hidden = true
+  delete readingPanel.dataset.animate
+  message.dataset.loading = 'true'
   showMessage(label)
   try {
     reading = await getReading()
@@ -96,7 +106,8 @@ async function check(label: string, getReading: () => Promise<Reading>) {
     showMessage(error instanceof WeatherError ? error.message : 'The weather check failed. Try again shortly.', true)
   } finally {
     locate.disabled = submit.disabled = false
-    render()
+    delete message.dataset.loading
+    render(!stored)
   }
 }
 

@@ -42,11 +42,11 @@ import '../styles/app.css'
               <p class="reading-place"><MapPin size={16} aria-hidden="true" /> <span id="place"></span></p>
               <div class="reading-value">
                 <span id="temperature"></span>
-                <strong id="verdict"></strong>
+                <strong id="verdict"><span class="verdict-palm" aria-hidden="true" hidden>🌴</span><span id="verdict-text"></span></strong>
               </div>
               <p class="reading-time" id="observed"></p>
             </div>
-            <p id="message" hidden></p>
+            <p id="message" hidden><Snowflake class="weather-spinner" size={18} aria-hidden="true" /><span id="message-text"></span></p>
           </div>
 
           <div class="actions">

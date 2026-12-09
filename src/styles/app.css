@@ -53,6 +53,34 @@ h1 { max-width: 10ch; text-wrap: initial; line-height: 0.99; }
 .reading-value { display: flex; gap: 0.2rem 0.75rem; align-items: baseline; flex-wrap: wrap; }
 #temperature { font-size: 2.125rem; font-weight: 740; font-variant-numeric: tabular-nums; letter-spacing: -0.055em; }
 .reading-time { color: var(--color-muted); font-size: 0.875rem; }
+#message { display: flex; align-items: center; gap: 0.5rem; }
+.weather-spinner { display: none; flex: none; color: var(--color-accent); }
+#message[data-loading="true"] .weather-spinner { display: block; }
+.verdict-palm { display: inline-block; transform-origin: center bottom; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #reading[data-animate="porch"] #verdict { animation: verdict-bounce 360ms ease-out; }
+  #reading[data-animate="cold"] #verdict { animation: verdict-shiver 300ms ease-in-out; }
+  #reading[data-animate="warm"] .verdict-palm { animation: verdict-sway 440ms ease-in-out; }
+  #message[data-loading="true"] .weather-spinner { animation: snowflake-turn 1.2s linear 4; }
+
+  @keyframes verdict-bounce {
+    35% { transform: translateY(-4px); }
+    70% { transform: translateY(1px); }
+  }
+  @keyframes verdict-shiver {
+    25%, 65% { transform: translateX(-2px); }
+    45%, 85% { transform: translateX(2px); }
+  }
+  @keyframes verdict-sway {
+    35% { transform: rotate(-12deg); }
+    70% { transform: rotate(8deg); }
+  }
+  @keyframes snowflake-turn {
+    to { transform: rotate(1turn); }
+  }
+}
+
 #message[data-error="true"] { color: var(--color-error); }
 
 .threshold { margin-top: 1.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem 1rem; background: var(--color-paper-2); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); padding: 1rem; }
