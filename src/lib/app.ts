@@ -1,0 +1,148 @@
+import { CUTOFF_F, currentWeather, fahrenheit, findZip, formatTemperature, WeatherError } from './weather'
+import type { Coordinates, Reading, Unit } from './weather'
+
+const locate = document.querySelector<HTMLButtonElement>('#locate')!
+const form = document.querySelector<HTMLFormElement>('#zip-form')!
+const zipInput = document.querySelector<HTMLInputElement>('#zip')!
+const submit = form.querySelector<HTMLButtonElement>('button')!
+const unitButtons = document.querySelectorAll<HTMLButtonElement>('button[data-unit]')
+const readingPanel = document.querySelector<HTMLElement>('#reading')!
+const message = document.querySelector<HTMLElement>('#message')!
+const install = document.querySelector<HTMLButtonElement>('#install')!
+const storageKey = 'coldout-reading'
+
+function readStorage(key: string) {
+  try { return localStorage.getItem(key) } catch { return null }
+}
+
+function writeStorage(key: string, value: string) {
+  try { localStorage.setItem(key, value) } catch { /* Storage may be disabled. */ }
+}
+
+function savedReading(): Reading | null {
+  try {
+    const value = JSON.parse(readStorage(storageKey) ?? 'null') as Reading | null
+    if (value && Number.isFinite(value.celsius) && typeof value.place === 'string' && Number.isFinite(Date.parse(value.observed))) return value
+  } catch { /* Ignore invalid or unavailable saved data. */ }
+  return null
+}
+
+let unit: Unit = readStorage('coldout-unit') === 'C' ? 'C' : 'F'
+let reading = savedReading()
+let stored = Boolean(reading)
+
+function render() {
+  const cutoff = formatTemperature((CUTOFF_F - 32) * 5 / 9, unit)
+  document.querySelector('#cutoff')!.textContent = cutoff
+  document.querySelector('#cutoff-copy')!.textContent = cutoff
+  for (const button of unitButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.unit === unit))
+  }
+  readingPanel.hidden = !reading || locate.disabled
+  if (!reading || locate.disabled) return
+
+  document.querySelector('#place')!.textContent = reading.place
+  document.querySelector('#temperature')!.textContent = formatTemperature(reading.celsius, unit)
+  document.querySelector('#verdict')!.textContent = fahrenheit(reading.celsius) <= CUTOFF_F + 1e-8
+    ? 'Cold enough'
+    : 'Too warm'
+  const observed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(reading.observed))
+  document.querySelector('#observed')!.textContent = `${stored ? 'Last saved reading' : 'Observed'} on ${observed}`
+}
+
+function showMessage(text: string, error = false) {
+  message.dataset.error = String(error)
+  message.textContent = text
+  message.hidden = !text
+}
+
+function position(): Promise<Coordinates> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new WeatherError('Location is unavailable in this browser. Enter a U.S. ZIP code.'))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => resolve(coords),
+      ({ code }) => reject(new WeatherError(code === 1
+        ? 'Location access was blocked. Enter a U.S. ZIP code instead.'
+        : 'Your location couldn’t be found. Try again or enter a U.S. ZIP code.')),
+      { timeout: 10000, maximumAge: 300000 },
+    )
+  })
+}
+
+async function check(label: string, getReading: () => Promise<Reading>) {
+  if (locate.disabled) return
+  if (!navigator.onLine) {
+    showMessage('You’re offline. Reconnect to check the current temperature.', true)
+    return
+  }
+  locate.disabled = submit.disabled = true
+  readingPanel.hidden = true
+  showMessage(label)
+  try {
+    reading = await getReading()
+    stored = false
+    writeStorage(storageKey, JSON.stringify(reading))
+    showMessage('')
+  } catch (error) {
+    stored = Boolean(reading)
+    showMessage(error instanceof WeatherError ? error.message : 'The weather check failed. Try again shortly.', true)
+  } finally {
+    locate.disabled = submit.disabled = false
+    render()
+  }
+}
+
+for (const button of unitButtons) {
+  button.addEventListener('click', () => {
+    unit = button.dataset.unit === 'C' ? 'C' : 'F'
+    writeStorage('coldout-unit', unit)
+    render()
+  })
+}
+
+locate.addEventListener('click', () => void check('Finding your location…', async () => {
+  const coordinates = await position()
+  showMessage('Checking nearby weather stations…')
+  return currentWeather(coordinates)
+}))
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault()
+  const zip = zipInput.value
+  void check('Checking weather for this ZIP code…', async () => {
+    const place = await findZip(zip)
+    return currentWeather(place, place.label)
+  })
+})
+
+interface InstallPrompt extends Event {
+  prompt(): Promise<unknown>
+}
+
+let installPrompt: InstallPrompt | undefined
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault()
+  installPrompt = event as InstallPrompt
+  install.hidden = false
+})
+install.addEventListener('click', async () => {
+  const prompt = installPrompt
+  installPrompt = undefined
+  install.hidden = true
+  await prompt?.prompt()
+})
+window.addEventListener('appinstalled', () => {
+  installPrompt = undefined
+  install.hidden = true
+})
+
+render()
+if (!navigator.onLine) showMessage('You’re offline. Reconnect to check the current temperature.')
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // A restricted browser can still use the online temperature checker.
+  void navigator.serviceWorker.register('/sw.js').catch(() => {})
+}

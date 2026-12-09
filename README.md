@@ -1,7 +1,17 @@
 # Is it cold enough to store beer outside?
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/587dbd3a-d501-4721-b79e-f22c0a69e001/deploy-status)](https://app.netlify.com/sites/cold-enough-for-beer/deploys)
+[ColdOut.beer](https://coldout.beer) compares the latest nearby National Weather Service observation with a 46°F cutoff. Use browser geolocation or enter a U.S. ZIP code. The interface uses Astro, TypeScript, PandaCSS, and the [Verdant Design System](https://verdant-design.org).
 
-This one page app uses browser geolocation to determine if it is cold enough to store your beer on your porch
+Use Node.js 24.
 
-Visit [https://coldout.beer]
+```sh
+npm ci
+npm run dev
+npm run check
+npm run build
+npm run preview
+```
+
+The Astro entry point is `src/pages/index.astro`. Deploy the static production build from `dist/`. Service-worker registration runs only in the production build and requires HTTPS or localhost. After a successful visit, the installed app can open offline and show the last saved reading with its observation time. A new weather check requires an internet connection.
+
+ZIP lookups use Zippopotam.us. Coordinates go to the National Weather Service for the weather check. The browser stores the unit preference and latest displayed observation locally.

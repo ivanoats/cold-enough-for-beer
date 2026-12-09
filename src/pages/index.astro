@@ -1,0 +1,96 @@
+---
+import { LocateFixed, Snowflake, Thermometer, ArrowUpRight, Download, MapPin } from '@lucide/astro'
+import { button, fieldInput } from '../../styled-system/recipes'
+import { CUTOFF_F } from '../lib/weather'
+import '../styles/app.css'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Check your local temperature to see if it’s cold enough to keep beer outside." />
+    <meta name="theme-color" content="#faf8f3" />
+    <link rel="icon" type="image/png" href="/images/coldout-192.png" />
+    <link rel="apple-touch-icon" href="/images/coldout-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Is it cold enough for beer? | ColdOut.beer</title>
+  </head>
+  <body>
+    <header class="container masthead">
+      <a class="brand" href="/" aria-label="ColdOut.beer home">
+        <span class="brand-mark"><Snowflake size={22} aria-hidden="true" /></span>
+        <span>ColdOut<span class="brand-domain">.beer</span></span>
+      </a>
+      <div class="units" role="group" aria-label="Temperature units">
+        <button type="button" data-unit="F" aria-label="Fahrenheit" aria-pressed="true">°F</button>
+        <button type="button" data-unit="C" aria-label="Celsius" aria-pressed="false">°C</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="porch" aria-labelledby="question">
+        <div class="check">
+          <h1 id="question">Is it cold enough for beer?</h1>
+          <p class="lead">Check the latest temperature near you.</p>
+
+          <div class="weather" aria-live="polite" aria-atomic="true">
+            <div id="reading" hidden>
+              <p class="reading-place"><MapPin size={16} aria-hidden="true" /> <span id="place"></span></p>
+              <div class="reading-value">
+                <span id="temperature"></span>
+                <strong id="verdict"></strong>
+              </div>
+              <p class="reading-time" id="observed"></p>
+            </div>
+            <p id="message" hidden></p>
+          </div>
+
+          <div class="actions">
+            <button class:list={[button(), 'locate']} type="button" id="locate">
+              <LocateFixed size={20} aria-hidden="true" /> <span>Use my location</span>
+            </button>
+            <form id="zip-form">
+              <label for="zip">Or enter a U.S. ZIP code</label>
+              <div class="zip-row">
+                <input class={fieldInput()} id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" placeholder="ZIP code" required />
+                <button class={button({ variant: 'secondary' })} type="submit">Check</button>
+              </div>
+            </form>
+          </div>
+          <noscript><p class="no-script">Enable JavaScript to check your local temperature.</p></noscript>
+        </div>
+        <picture class="porch-photo">
+          <source media="(max-width: 540px)" srcset="/images/winter-beer-small.webp" />
+          <img src="/images/winter-beer.webp" alt="A green beer can resting on a snowy stump in the mountains" width="960" height="640" fetchpriority="high" />
+        </picture>
+      </section>
+
+      <aside class="threshold" aria-labelledby="threshold-title">
+        <div class="threshold-value">
+          <Thermometer size={26} aria-hidden="true" />
+          <strong id="cutoff">{CUTOFF_F}°F</strong>
+        </div>
+        <div class="threshold-copy">
+          <h2 id="threshold-title">The outdoor cutoff</h2>
+          <p>At <span id="cutoff-copy">{CUTOFF_F}°F</span> or colder, the porch can do fridge duty.</p>
+        </div>
+        <a href="http://craftbeerrestaurant.com/Craft_Beer_Restaurant/Temperature_Guidelines.html" class="source">Temperature guideline <ArrowUpRight size={15} aria-hidden="true" /></a>
+      </aside>
+    </main>
+
+    <footer class="container footer">
+      <span>Made by <a href="https://www.ivanstorck.com/">Ivan Storck</a></span>
+      <div class="footer-links">
+        <a href="https://www.weather.gov/">National Weather Service</a>
+        <a href="https://twitter.com/share?url=https%3A%2F%2Fcoldout.beer&amp;text=Is%20it%20cold%20enough%20for%20beer%20outside%3F">Share</a>
+        <a href="https://www.facebook.com/coldbeveragesoutside/">Facebook</a>
+        <button type="button" id="install" hidden><Download size={16} aria-hidden="true" /> Install app</button>
+      </div>
+    </footer>
+    <script src="../lib/app.ts"></script>
+    <style is:global>
+      html, body { overflow-x: clip; }
+    </style>
+  </body>
+</html>

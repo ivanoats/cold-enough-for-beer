@@ -1,0 +1,83 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: full
+ * paper: Verdant surface.100 · accent: Verdant accent · display: Georgia · body: Verdant sans
+ * nav: wordmark with temperature units · signature: the live porch check · states: empty, loading, result, error, offline
+ * axes: light/roman-serif/chromatic-green · posture: light · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, the lead repeated the question; it now describes the local temperature check. */
+/* Hallmark · dropped Twitter and Facebook widget scripts and Universal Analytics · replaced social widgets with links and retired the obsolete tracker. */
+/* Hallmark · dropped MUI CSS and JS, jQuery and geolocator · Astro, Verdant and browser geolocation now handle the same route. */
+/* Hallmark · reworded "is it cold enough to store beer outside?" to "Is it cold enough for beer?" · shorter title for the same temperature check. */
+/* Hallmark · dropped "sorry, geolocation did not work, or is not enabled in your browser" · location failures now suggest the ZIP lookup. */
+/* Hallmark · finish-review: in-thread · 2 findings resolved: repeated lead and reading stripe. */
+@import url("./tokens.css");
+@import url("./base.css");
+
+@layer reset, base, tokens, recipes, utilities;
+
+.masthead, .footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.masthead {
+  min-height: 5rem;
+  margin-bottom: clamp(0.65rem, 3.4vw, 3.125rem);
+}
+.brand { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; font-weight: 750; font-size: 1.3rem; letter-spacing: -0.05em; }
+.brand-mark { display: grid; place-items: center; width: 2.375rem; aspect-ratio: 1; border-radius: 0.625rem; color: var(--color-accent-ink); background: var(--color-accent); }
+.brand-domain { color: var(--color-accent); }
+.units { display: flex; align-items: center; gap: 0.2rem; border-radius: 0.75rem; padding: 0.1875rem; border: 1px solid var(--color-rule); }
+.units button { min-width: 44px; min-height: 44px; border: 0; border-radius: 0.5rem; background: transparent; color: var(--color-muted); font-weight: 650; cursor: pointer; }
+.units button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
+.units button[aria-pressed="false"]:hover { background: var(--color-paper-2); color: var(--color-ink); }
+
+.porch { display: grid; gap: 1.625rem; align-items: stretch; }
+.check { padding: 0.3rem 0 0; min-width: 0; }
+h1 { max-width: 10ch; text-wrap: initial; line-height: 0.99; }
+.lead { color: var(--color-muted); margin-top: 1rem; }
+.actions { margin-top: 1.5rem; }
+.locate { display: flex; gap: 0.55rem; width: 100%; min-height: 3.25rem; }
+#zip-form { margin-top: 1.25rem; }
+#zip-form label { display: block; margin-bottom: 0.35rem; font-size: 0.875rem; color: var(--color-muted); }
+.zip-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+.zip-row input { min-width: 0; }
+.zip-row button { min-width: 5.25rem; }
+.no-script { margin-top: 1rem; }
+.porch-photo { display: block; overflow: clip; border-radius: var(--radius-panel); background: var(--color-photo); aspect-ratio: 1.65; }
+.porch-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 56% 52%; }
+
+.weather:has(#reading:not([hidden])), .weather:has(#message:not([hidden])) { margin-top: 1rem; }
+#reading { border-block-start: 1px solid var(--color-rule); padding-block-start: 0.75rem; }
+.reading-place { display: flex; align-items: center; gap: 0.35rem; color: var(--color-muted); font-size: 0.875rem; }
+.reading-place svg { flex: none; }
+.reading-value { display: flex; gap: 0.2rem 0.75rem; align-items: baseline; flex-wrap: wrap; }
+#temperature { font-size: 2.125rem; font-weight: 740; font-variant-numeric: tabular-nums; letter-spacing: -0.055em; }
+.reading-time { color: var(--color-muted); font-size: 0.875rem; }
+#message[data-error="true"] { color: var(--color-error); }
+
+.threshold { margin-top: 1.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem 1rem; background: var(--color-paper-2); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); padding: 1rem; }
+.threshold-value { display: flex; align-items: center; gap: 0.35rem; color: var(--color-accent); }
+.threshold-value strong { font-size: clamp(1.375rem, 4vw, 2.5rem); font-variant-numeric: tabular-nums; letter-spacing: -0.055em; }
+.threshold-copy p { color: var(--color-muted); font-size: 0.875rem; margin-top: 0.3rem; }
+.source { grid-column: 1 / -1; justify-self: start; }
+.source, .footer a, #install { display: inline-flex; gap: 0.375rem; align-items: center; min-height: 44px; }
+.source:hover, .footer a:hover, #install:hover { color: var(--color-accent); }
+.footer { flex-wrap: wrap; padding-block: 0.875rem 1rem; color: var(--color-muted); font-size: 0.875rem; }
+.footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+#install { background: transparent; padding: 0; border: 0; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 0.16em; }
+button:active:not(:disabled) { transform: translateY(1px); }
+
+@media (min-width: 48rem) {
+  .porch { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.75rem, 5vw, 4.5rem); }
+  .check { align-self: center; padding-block: 1rem; }
+  .actions { max-width: 21rem; }
+  .porch-photo { aspect-ratio: auto; min-height: clamp(25rem, 39vw, 32rem); position: relative; }
+  .porch-photo img { position: absolute; inset: 0; }
+  .threshold { grid-template-columns: minmax(8rem, auto) minmax(0, 1fr) auto; gap: 1.375rem; margin-top: 1.75rem; padding: 1.125rem 1.5rem; }
+  .threshold-value { border-inline-end: 1px solid var(--color-rule); padding-inline-end: 1.375rem; }
+  .source { grid-column: auto; }
+}
+
+@media (scripting: none) {
+  .actions, .units { display: none; }
+}

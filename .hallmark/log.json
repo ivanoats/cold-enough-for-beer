@@ -1,0 +1,25 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light/roman-serif/chromatic-green",
+  "hero": null,
+  "nav": "ColdOut wordmark with unit switch",
+  "footer": "author, weather source and share links",
+  "imagery": "generated winter beer photograph",
+  "photos": [],
+  "entry": "weather check",
+  "fingerprint": "weather utility with porch photograph and single threshold strip",
+  "sections": [
+   "weather check",
+   "outdoor cutoff"
+  ],
+  "signature": "live porch check against 46°F",
+  "waived": [],
+  "prompt": "Modernize ColdOut.beer as a mobile-first Astro and TypeScript PWA with Verdant and Hallmark.",
+  "date": "2026-12-09"
+ }
+]
