@@ -56,9 +56,23 @@ h1 { max-width: 10ch; text-wrap: initial; line-height: 0.99; }
 #message { display: flex; align-items: center; gap: 0.5rem; }
 .weather-spinner { display: none; flex: none; color: var(--color-accent); }
 #message[data-loading="true"] .weather-spinner { display: block; }
+.replay-verdict {
+  display: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+}
+.replay-verdict:hover { color: var(--color-accent); }
 .verdict-palm { display: inline-block; transform-origin: center bottom; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .replay-verdict { display: inline-flex; align-items: center; }
   #reading[data-animate="porch"] #verdict { animation: verdict-bounce 360ms ease-out; }
   #reading[data-animate="cold"] #verdict { animation: verdict-shiver 300ms ease-in-out; }
   #reading[data-animate="warm"] .verdict-palm { animation: verdict-sway 440ms ease-in-out; }

@@ -111,6 +111,13 @@ async function check(label: string, getReading: () => Promise<Reading>) {
   }
 }
 
+document.querySelector('#replay-verdict')!.addEventListener('click', () => {
+  delete readingPanel.dataset.animate
+  // Commit the reset so the same CSS animation can start again.
+  void readingPanel.offsetWidth
+  render(true)
+})
+
 for (const button of unitButtons) {
   button.addEventListener('click', () => {
     unit = button.dataset.unit === 'C' ? 'C' : 'F'
