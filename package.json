@@ -9,7 +9,10 @@
     "check": "panda codegen && astro check",
     "build": "panda codegen && astro build && node scripts/write-service-worker.mjs",
     "preview": "astro preview",
-    "prepare": "panda codegen"
+    "prepare": "panda codegen",
+    "test": "npm run build && vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:smoke": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -21,8 +24,13 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@pandacss/dev": "^1.12.3",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
     "prettier": "^3.5.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@lucide/astro": "^1.89.0",

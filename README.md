@@ -15,3 +15,17 @@ npm run preview
 The Astro entry point is `src/pages/index.astro`. Deploy the static production build from `dist/`. Service-worker registration runs only in the production build and requires HTTPS or localhost. After a successful visit, the installed app can open offline and show the last saved reading with its observation time. A new weather check requires an internet connection.
 
 ZIP lookups use Zippopotam.us. Coordinates go to the National Weather Service for the weather check. The browser stores the unit preference and latest displayed observation locally.
+
+## Tests and CI
+
+Run `npm test` to build the app and run its unit tests. For the full CI sequence:
+
+```sh
+npm run check
+npm run build
+npm run test:coverage
+npx playwright install chromium
+npm run test:smoke
+```
+
+GitHub Actions runs these checks for pull requests and pushes to `main`. Coverage must reach at least 75% for statements, branches, functions, and lines across all application TypeScript in `src/lib/`, including files without tests. LCOV output is written to `coverage/lcov.info`. The smoke tests serve the production build and mock the external weather and ZIP APIs so the result is repeatable.

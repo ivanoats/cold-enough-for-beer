@@ -39,3 +39,7 @@ node_modules
 .astro/
 dist/
 styled-system/
+
+# Browser test outputs
+playwright-report/
+test-results/
