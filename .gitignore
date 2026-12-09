@@ -35,3 +35,7 @@ node_modules
 
 # Local Netlify folder
 .netlify
+# Astro and Panda build outputs
+.astro/
+dist/
+styled-system/

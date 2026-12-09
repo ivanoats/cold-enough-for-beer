@@ -1,0 +1,25 @@
+:root {
+  --color-paper: var(--colors-surface-100);
+  --color-paper-2: var(--colors-surface-200);
+  --color-rule: var(--colors-border);
+  --color-control: var(--colors-border-control);
+  --color-ink: var(--colors-ink);
+  --color-muted: var(--colors-ink-muted);
+  --color-accent: var(--colors-accent);
+  --color-accent-ink: var(--colors-accent-ink);
+  --color-focus: var(--colors-focus-ring);
+  --color-error: var(--colors-critical);
+  --color-photo: #64756a;
+  --font-body: var(--fonts-sans);
+  --font-display: Georgia, "Times New Roman", serif;
+  --text-md: 1rem;
+  --text-display: clamp(2.65rem, 7vw, 4.85rem);
+  --text-section: 1.1875rem;
+  --text-title: 1rem;
+  --text-lead: 1.125rem;
+  --tracking-display: -0.055em;
+  --container: 1200px;
+  --gutter: clamp(1.125rem, 4vw, 3.5rem);
+  --space-3xl: 5rem;
+  --radius-panel: 1.125rem;
+}
