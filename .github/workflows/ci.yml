@@ -25,5 +25,6 @@ jobs:
       - run: npm run build
       - run: npm run test:coverage
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:a11y
+      # Ubuntu's AppArmor profile allows the system Chrome to start sandboxed.
+      - run: PLAYWRIGHT_CHROMIUM_EXECUTABLE="$(command -v google-chrome)" npm run test:a11y
       - run: npm run test:smoke
