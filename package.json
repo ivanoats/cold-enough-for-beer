@@ -12,7 +12,8 @@
     "prepare": "panda codegen",
     "test": "npm run build && vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:smoke": "playwright test"
+    "test:smoke": "playwright test tests/smoke",
+    "test:a11y": "playwright test tests/a11y"
   },
   "repository": {
     "type": "git",
@@ -28,6 +29,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.2.0",
+    "pa11y": "^10.0.0",
     "prettier": "^3.5.3",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"

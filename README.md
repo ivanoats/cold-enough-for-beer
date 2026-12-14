@@ -27,7 +27,10 @@ npm run check
 npm run build
 npm run test:coverage
 npx playwright install chromium
+npm run test:a11y
 npm run test:smoke
 ```
+
+To check accessibility locally after installing Chromium, run `npm run build && npm run test:a11y`. Playwright starts an Astro preview of `dist/` and Pa11y checks the homepage over HTTP using HTML CodeSniffer and WCAG 2 AA. Accessibility errors and timeouts (30 seconds) fail the check. Rebuild after editing the site.
 
 GitHub Actions runs these checks for pull requests and pushes to `main`. Coverage must reach at least 75% for statements, branches, functions, and lines across all application TypeScript in `src/lib/`, including files without tests. LCOV output is written to `coverage/lcov.info`. The smoke tests serve the production build and mock the external weather and ZIP APIs so the result is repeatable.
