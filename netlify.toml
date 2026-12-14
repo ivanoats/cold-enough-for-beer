@@ -1,9 +1,12 @@
 [build]
-  command = "npm run build"
+  command = "npm run build && npx playwright install chromium --no-shell"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "24"
+  # Use the project's Chromium instead of the plugin's obsolete browser.
+  PUPPETEER_SKIP_CHROMIUM_DOWNLOAD = "true"
+  PUPPETEER_EXECUTABLE_PATH = "./scripts/netlify-chromium.sh"
 
 [[headers]]
   for = "/sw.js"
