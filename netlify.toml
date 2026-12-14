@@ -1,16 +1,17 @@
 [build]
-  command = "npm run build"
+  command = "npm run build && npx playwright install chromium --no-shell"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "24"
+  # Use the project's Chromium instead of the plugin's obsolete browser.
+  PUPPETEER_SKIP_CHROMIUM_DOWNLOAD = "true"
+  PUPPETEER_EXECUTABLE_PATH = "./scripts/netlify-chromium.sh"
 
 [[headers]]
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
 
-  [[plugins]]
-    package = "netlify-plugin-a11y"
-    [plugins.inputs]
-      timeout = 60000
+[[plugins]]
+  package = "netlify-plugin-a11y"
