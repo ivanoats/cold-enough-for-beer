@@ -92,6 +92,7 @@ h1 { max-width: none; text-align: center; font-size: clamp(1.625rem, 8cqi, 2.125
   .replay-verdict { display: inline-flex; align-items: center; }
   #reading[data-animate="porch"] #verdict { animation: verdict-bounce 360ms ease-out; }
   #reading[data-animate="cold"] #verdict { animation: verdict-shiver 300ms ease-in-out; }
+  #reading[data-animate="meh"] #verdict { animation: verdict-shrug 400ms ease-in-out; }
   #reading[data-animate="warm"] .verdict-palm { animation: verdict-sway 440ms ease-in-out; }
   #message[data-loading="true"] .weather-spinner { animation: snowflake-turn 1.2s linear 4; }
 
@@ -102,6 +103,9 @@ h1 { max-width: none; text-align: center; font-size: clamp(1.625rem, 8cqi, 2.125
   @keyframes verdict-shiver {
     25%, 65% { transform: translateX(-2px); }
     45%, 85% { transform: translateX(2px); }
+  }
+  @keyframes verdict-shrug {
+    50% { transform: translateY(-2px) rotate(-1deg); }
   }
   @keyframes verdict-sway {
     35% { transform: rotate(-12deg); }
