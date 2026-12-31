@@ -60,6 +60,16 @@ it('checks a ZIP code, announces the lookup, and saves the reading', async () =>
   expect(JSON.parse(localStorage.getItem('coldout-reading')!)).toEqual(reading)
 })
 
+it('keeps the porch advice in the selected unit even before a lookup', async () => {
+  localStorage.setItem('coldout-unit', 'C')
+  await import('../../src/lib/app')
+  expect(element('#cutoff').textContent).toBe('0 to ≈7.8°C')
+  expect(element('#advice').textContent).toBe('Above 0°C and up to about 7.8°C. At 0°C or below, bring it inside.')
+  element('[data-unit="F"]').click()
+  expect(element('#cutoff').textContent).toBe('32–46°F')
+  expect(element('#advice').textContent).toBe('Above 32°F and up to 46°F. At 32°F or below, bring it inside.')
+})
+
 it.each([1, 2])('handles geolocation error %s and restores the controls', async code => {
   vi.stubGlobal('navigator', {
     onLine: true,

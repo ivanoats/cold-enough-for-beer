@@ -25,6 +25,7 @@ test('mobile ZIP lookup, settings, and offline reload', async ({ page, context }
   await expect(page.locator('.porch-photo img')).toBeVisible()
   expect(await page.locator('.porch-photo img').evaluate(img => (img as HTMLImageElement).decode().then(() => true))).toBe(true)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  await expect(page.locator('.actions ~ .threshold')).toBeVisible()
 
   await page.getByLabel('Or enter a U.S. ZIP code').fill('98101')
   await page.getByRole('button', { name: 'Check', exact: true }).click()
@@ -32,9 +33,12 @@ test('mobile ZIP lookup, settings, and offline reload', async ({ page, context }
   await expect(page.locator('#verdict')).toBeVisible()
   await expect(page.locator('#verdict-text')).toHaveText('HELL YEAH!')
   await expect(page.locator('#temperature')).toHaveText('39.2°F')
+  await expect(page.locator('.weather + .threshold + .actions')).toBeVisible()
+  await expect(page.locator('#advice')).toBeInViewport()
 
   await page.getByRole('button', { name: 'Celsius' }).click()
   await expect(page.locator('#temperature')).toHaveText('4°C')
+  await expect(page.locator('#advice')).toContainText('Above 0°C')
   await page.getByText('Dark', { exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme-resolved', 'dark')
 
@@ -48,7 +52,24 @@ test('mobile ZIP lookup, settings, and offline reload', async ({ page, context }
   await expect(page.getByText('Last saved reading', { exact: false })).toBeVisible()
   await page.locator('.porch-photo img').evaluate(img => (img as HTMLImageElement).decode())
   await expect(page.locator('#temperature')).toHaveText('4°C')
+  await expect(page.locator('#advice')).toContainText('Above 0°C')
   await expect(page.locator('html')).toHaveAttribute('data-theme-resolved', 'dark')
+})
+
+test('a long saved temperature fits above the verdict on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.addInitScript(() => {
+    localStorage.setItem('coldout-reading', JSON.stringify({
+      celsius: -39.13, place: 'Seattle-Tacoma International Airport, Washington', observed: new Date().toISOString(),
+    }))
+  })
+  await page.goto('/')
+  const temperature = page.locator('#temperature')
+  await expect(temperature).toHaveText('-38.43°F')
+  await expect(temperature).toBeInViewport({ ratio: 1 })
+  const value = await temperature.boundingBox()
+  const verdict = await page.locator('#verdict').boundingBox()
+  expect(value!.y + value!.height).toBeLessThanOrEqual(verdict!.y)
 })
 
 test('geolocation shows the freezing verdict', async ({ page, context }) => {

@@ -1,4 +1,4 @@
-import { CUTOFF_F, FREEZING_WARNING_F, currentWeather, fahrenheit, findZip, formatTemperature, WeatherError } from './weather'
+import { CUTOFF_F, FREEZING_WARNING_F, currentWeather, fahrenheit, findZip, formatTemperature, porchGuidance, WeatherError } from './weather'
 import type { Coordinates, Reading, Unit } from './weather'
 
 const locate = document.querySelector<HTMLButtonElement>('#locate')!
@@ -7,6 +7,8 @@ const zipInput = document.querySelector<HTMLInputElement>('#zip')!
 const submit = form.querySelector<HTMLButtonElement>('button')!
 const unitButtons = document.querySelectorAll<HTMLButtonElement>('button[data-unit]')
 const readingPanel = document.querySelector<HTMLElement>('#reading')!
+const guidancePanel = document.querySelector<HTMLElement>('.threshold')!
+const actions = document.querySelector<HTMLElement>('.actions')!
 const message = document.querySelector<HTMLElement>('#message')!
 const messageText = document.querySelector<HTMLElement>('#message-text')!
 const verdictText = document.querySelector<HTMLElement>('#verdict-text')!
@@ -35,14 +37,17 @@ let reading = savedReading()
 let stored = Boolean(reading)
 
 function render(animateVerdict = false) {
-  document.querySelector('#cutoff')!.textContent = unit === 'C'
-    ? `0 to ≈${formatTemperature((CUTOFF_F - 32) * 5 / 9, 'C')}`
-    : `${FREEZING_WARNING_F}–${CUTOFF_F}°F`
+  const guidance = porchGuidance(unit)
+  document.querySelector('#cutoff')!.textContent = guidance.range
+  document.querySelector('#advice')!.textContent = guidance.advice
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit))
   }
   readingPanel.hidden = !reading || locate.disabled
   if (!reading || locate.disabled) return
+
+  // Keep the first lookup ahead of the guide, then put the guide next to the result.
+  if (actions.previousElementSibling !== guidancePanel) actions.before(guidancePanel)
 
   document.querySelector('#place')!.textContent = reading.place
   document.querySelector('#temperature')!.textContent = formatTemperature(reading.celsius, unit)

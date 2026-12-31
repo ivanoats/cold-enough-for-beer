@@ -84,3 +84,14 @@ export function formatTemperature(celsius: number, unit: Unit) {
   const formatted = new Intl.NumberFormat('en-US', { maximumFractionDigits: unit === 'F' ? 2 : 1 }).format(value)
   return `${formatted}°${unit}`
 }
+
+export function porchGuidance(unit: Unit) {
+  const celsius = unit === 'C'
+  const lower = celsius ? (FREEZING_WARNING_F - 32) * 5 / 9 : FREEZING_WARNING_F
+  const upper = celsius ? formatTemperature((CUTOFF_F - 32) * 5 / 9, unit) : `${CUTOFF_F}°F`
+  const freezing = `${lower}°${unit}`
+  return {
+    range: celsius ? `${lower} to ≈${upper}` : `${lower}–${upper}`,
+    advice: `Above ${freezing} and up to ${celsius ? 'about ' : ''}${upper}. At ${freezing} or below, bring it inside.`,
+  }
+}
