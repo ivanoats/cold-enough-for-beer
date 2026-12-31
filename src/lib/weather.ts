@@ -1,5 +1,6 @@
-export const FREEZING_WARNING_F = 32
-export const CUTOFF_F = 46
+const FREEZING_WARNING_F = 32
+const MEH_MIN_F = 47
+const MEH_MAX_F = 50
 
 export type Unit = 'F' | 'C'
 export type Coordinates = { latitude: number; longitude: number }
@@ -76,11 +77,31 @@ export async function currentWeather({ latitude, longitude }: Coordinates, label
 }
 
 export function fahrenheit(celsius: number) {
-  return celsius * 9 / 5 + 32
+  // Use the same hundredths for the verdict and display. 7.78°C converts to 46.004°F.
+  return Math.round((celsius * 9 / 5 + 32) * 100) / 100
+}
+
+export function porchVerdict(celsius: number) {
+  const degrees = fahrenheit(celsius)
+  if (degrees <= FREEZING_WARNING_F) return 'cold'
+  if (degrees < MEH_MIN_F) return 'porch'
+  if (degrees <= MEH_MAX_F) return 'meh'
+  return 'warm'
 }
 
 export function formatTemperature(celsius: number, unit: Unit) {
   const value = unit === 'F' ? fahrenheit(celsius) : celsius
   const formatted = new Intl.NumberFormat('en-US', { maximumFractionDigits: unit === 'F' ? 2 : 1 }).format(value)
   return `${formatted}°${unit}`
+}
+
+export function porchGuidance(unit: Unit) {
+  const label = (degreesF: number) => formatTemperature((degreesF - 32) * 5 / 9, unit)
+  const freezing = label(FREEZING_WARNING_F)
+  const upper = label(MEH_MIN_F - 1)
+  const meh = unit === 'C' ? `≈${label(MEH_MIN_F)} to ${label(MEH_MAX_F)}` : `${MEH_MIN_F}–${label(MEH_MAX_F)}`
+  return {
+    range: unit === 'C' ? `${freezing} to ≈${upper}` : `${FREEZING_WARNING_F}–${upper}`,
+    advice: `At ${freezing} or below, bring it inside. ${meh} is “Meh.” Above ${label(MEH_MAX_F)} is too warm.`,
+  }
 }

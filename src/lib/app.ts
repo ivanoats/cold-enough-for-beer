@@ -1,4 +1,4 @@
-import { CUTOFF_F, FREEZING_WARNING_F, currentWeather, fahrenheit, findZip, formatTemperature, WeatherError } from './weather'
+import { currentWeather, findZip, formatTemperature, porchGuidance, porchVerdict, WeatherError } from './weather'
 import type { Coordinates, Reading, Unit } from './weather'
 
 const locate = document.querySelector<HTMLButtonElement>('#locate')!
@@ -7,12 +7,20 @@ const zipInput = document.querySelector<HTMLInputElement>('#zip')!
 const submit = form.querySelector<HTMLButtonElement>('button')!
 const unitButtons = document.querySelectorAll<HTMLButtonElement>('button[data-unit]')
 const readingPanel = document.querySelector<HTMLElement>('#reading')!
+const guidancePanel = document.querySelector<HTMLElement>('.threshold')!
+const actions = document.querySelector<HTMLElement>('.actions')!
 const message = document.querySelector<HTMLElement>('#message')!
 const messageText = document.querySelector<HTMLElement>('#message-text')!
 const verdictText = document.querySelector<HTMLElement>('#verdict-text')!
 const verdictPalm = document.querySelector<HTMLElement>('.verdict-palm')!
 const install = document.querySelector<HTMLButtonElement>('#install')!
 const storageKey = 'coldout-reading'
+const verdicts = {
+  cold: 'That beverage is beyond frosty, it’s ice!',
+  porch: 'HELL YEAH!',
+  meh: "Meh. - your beer won't be warm, but it won't be cold",
+  warm: ' Too warm! No way, José',
+}
 
 function readStorage(key: string) {
   try { return localStorage.getItem(key) } catch { return null }
@@ -35,29 +43,23 @@ let reading = savedReading()
 let stored = Boolean(reading)
 
 function render(animateVerdict = false) {
-  document.querySelector('#cutoff')!.textContent = unit === 'C'
-    ? `0 to ≈${formatTemperature((CUTOFF_F - 32) * 5 / 9, 'C')}`
-    : `${FREEZING_WARNING_F}–${CUTOFF_F}°F`
+  const guidance = porchGuidance(unit)
+  document.querySelector('#cutoff')!.textContent = guidance.range
+  document.querySelector('#advice')!.textContent = guidance.advice
   for (const button of unitButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.unit === unit))
   }
   readingPanel.hidden = !reading || locate.disabled
   if (!reading || locate.disabled) return
 
+  // Keep the first lookup ahead of the guide, then put the guide next to the result.
+  if (actions.previousElementSibling !== guidancePanel) actions.before(guidancePanel)
+
   document.querySelector('#place')!.textContent = reading.place
   document.querySelector('#temperature')!.textContent = formatTemperature(reading.celsius, unit)
-  const temperatureF = fahrenheit(reading.celsius)
-  let mood = 'porch'
-  let verdict = 'HELL YEAH!'
-  if (temperatureF <= FREEZING_WARNING_F) {
-    mood = 'cold'
-    verdict = 'That beverage is beyond frosty, it’s ice!'
-  } else if (temperatureF > CUTOFF_F + 1e-8) {
-    mood = 'warm'
-    verdict = ' Too warm! No way, José'
-  }
+  const mood = porchVerdict(reading.celsius)
   verdictPalm.hidden = mood !== 'warm'
-  verdictText.textContent = verdict
+  verdictText.textContent = verdicts[mood]
   if (animateVerdict) readingPanel.dataset.animate = mood
   const observed = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(reading.observed))
   document.querySelector('#observed')!.textContent = `${stored ? 'Last saved reading' : 'Observed'} on ${observed}`

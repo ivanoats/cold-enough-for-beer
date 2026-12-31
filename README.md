@@ -2,7 +2,16 @@
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/587dbd3a-d501-4721-b79e-f22c0a69e001/deploy-status)](https://app.netlify.com/projects/cold-enough-for-beer/deploys)
 
-[ColdOut.beer](https://coldout.beer) uses the latest nearby National Weather Service observation to check for porch weather above 32°F and up to 46°F. Use browser geolocation or enter a U.S. ZIP code. The interface uses Astro, TypeScript, PandaCSS, and the [Verdant Design System](https://verdant-design.org).
+[ColdOut.beer](https://coldout.beer) uses the latest nearby National Weather Service observation to check for porch weather. Use browser geolocation or enter a U.S. ZIP code. The interface uses Astro, TypeScript, PandaCSS, and the [Verdant Design System](https://verdant-design.org).
+
+The verdict uses the displayed Fahrenheit reading, rounded to hundredths. Switching to Celsius keeps the same verdict.
+
+| Temperature | Verdict |
+| --- | --- |
+| 32°F or below | Bring it inside |
+| Above 32°F and below 47°F | HELL YEAH! |
+| 47°F through 50°F | Meh. |
+| Above 50°F | Too warm! No way, José |
 
 Use Node.js 24.
 

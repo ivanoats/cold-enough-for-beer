@@ -2,12 +2,13 @@
 import { LocateFixed, Snowflake, Thermometer, ArrowUpRight, Download, MapPin } from '@lucide/astro'
 import { button, fieldInput } from '../../styled-system/recipes'
 import verdantTheme from '@sustainablewebsites/verdant-design/theme-toggle.js?raw'
-import { CUTOFF_F, FREEZING_WARNING_F } from '../lib/weather'
+import { porchGuidance } from '../lib/weather'
 import { porchPhotos, porchPhotoSizes, porchPhotoSources } from '../lib/porch-photos'
 import '../styles/app.css'
 
 const firstPhoto = porchPhotos[0]
 const firstPhotoSources = porchPhotoSources(firstPhoto.name)
+const guidance = porchGuidance('F')
 ---
 <!doctype html>
 <html lang="en">
@@ -39,7 +40,7 @@ const firstPhotoSources = porchPhotoSources(firstPhoto.name)
       <section class="porch" aria-labelledby="question">
         <div class="check">
           <h1 id="question">Is it cold enough for beer?</h1>
-          <p class="lead">Check the weather before you put a six-pack on the porch.</p>
+          <p class="lead">Check before you put a six-pack outside.</p>
 
           <div class="weather" aria-live="polite" aria-atomic="true">
             <div id="reading" hidden>
@@ -67,24 +68,22 @@ const firstPhotoSources = porchPhotoSources(firstPhoto.name)
             </form>
           </div>
           <noscript><p class="no-script">Enable JavaScript to check your local temperature.</p></noscript>
+
+          <aside class="threshold" aria-labelledby="threshold-title">
+            <h2 id="threshold-title">Porch weather</h2>
+            <div class="threshold-value">
+              <Thermometer size={26} aria-hidden="true" />
+              <strong id="cutoff">{guidance.range}</strong>
+            </div>
+            <p id="advice">{guidance.advice}</p>
+            <a href="https://www.brewersassociation.org/educational-publications/best-practices-guide-to-quality-craft-beer/" class="source">Beer storage guide <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </aside>
         </div>
         <div class="porch-photo">
           <img {...firstPhotoSources} sizes={porchPhotoSizes} alt={firstPhoto.alt} width="500" height="442" fetchpriority="high" style={{ objectPosition: firstPhoto.position }} />
           <button type="button" id="porch-rotation-toggle" hidden>Pause photos</button>
         </div>
       </section>
-
-      <aside class="threshold" aria-labelledby="threshold-title">
-        <div class="threshold-value">
-          <Thermometer size={26} aria-hidden="true" />
-          <strong id="cutoff">{FREEZING_WARNING_F}–{CUTOFF_F}°F</strong>
-        </div>
-        <div class="threshold-copy">
-          <h2 id="threshold-title">Porch weather</h2>
-          <p>Above {FREEZING_WARNING_F}°F and up to {CUTOFF_F}°F. At {FREEZING_WARNING_F}°F or below, bring it inside.</p>
-        </div>
-        <a href="https://www.brewersassociation.org/educational-publications/best-practices-guide-to-quality-craft-beer/" class="source">Beer storage guide <ArrowUpRight size={15} aria-hidden="true" /></a>
-      </aside>
     </main>
 
     <footer class="container footer">

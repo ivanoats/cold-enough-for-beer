@@ -25,18 +25,22 @@ afterEach(() => {
 it.each([
   [0, 'That beverage is beyond frosty, it’s ice!'],
   [(46 - 32) * 5 / 9, 'HELL YEAH!'],
-  [7.8, 'Too warm! No way, José'],
+  [7.78, 'HELL YEAH!'],
+  [7.8, 'HELL YEAH!'],
+  [9, "Meh. - your beer won't be warm, but it won't be cold"],
+  [11, 'Too warm! No way, José'],
 ])('renders a saved verdict at %s°C and allows replay', async (celsius, verdict) => {
   localStorage.setItem('coldout-reading', JSON.stringify({ ...reading, celsius }))
   await import('../../src/lib/app')
   expect(element('#verdict-text').textContent?.trim()).toBe(verdict)
-  expect(element('.verdict-palm').hidden).toBe(celsius !== 7.8)
+  expect(element('.verdict-palm').hidden).toBe(celsius !== 11)
   expect(element('#observed').textContent).toContain('Last saved reading')
   expect(element('#reading').dataset.animate).toBeUndefined()
   element('#replay-verdict').click()
   expect(element('#reading').dataset.animate).toBeDefined()
   element('[data-unit="C"]').click()
-  expect(element('#cutoff').textContent).toBe('0 to ≈7.8°C')
+  expect(element('#verdict-text').textContent?.trim()).toBe(verdict)
+  expect(element('#cutoff').textContent).toBe('0°C to ≈7.8°C')
   expect(element('[data-unit="C"]').getAttribute('aria-pressed')).toBe('true')
   expect(localStorage.getItem('coldout-unit')).toBe('C')
 })
@@ -58,6 +62,16 @@ it('checks a ZIP code, announces the lookup, and saves the reading', async () =>
   expect(element('#temperature').textContent).toBe('39.2°F')
   expect(element('#message').hidden).toBe(true)
   expect(JSON.parse(localStorage.getItem('coldout-reading')!)).toEqual(reading)
+})
+
+it('keeps the porch advice in the selected unit even before a lookup', async () => {
+  localStorage.setItem('coldout-unit', 'C')
+  await import('../../src/lib/app')
+  expect(element('#cutoff').textContent).toBe('0°C to ≈7.8°C')
+  expect(element('#advice').textContent).toBe('At 0°C or below, bring it inside. ≈8.3°C to 10°C is “Meh.” Above 10°C is too warm.')
+  element('[data-unit="F"]').click()
+  expect(element('#cutoff').textContent).toBe('32–46°F')
+  expect(element('#advice').textContent).toBe('At 32°F or below, bring it inside. 47–50°F is “Meh.” Above 50°F is too warm.')
 })
 
 it.each([1, 2])('handles geolocation error %s and restores the controls', async code => {

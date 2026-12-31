@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { currentWeather, fahrenheit, findZip, formatTemperature } from '../../src/lib/weather'
+import { currentWeather, fahrenheit, findZip, formatTemperature, porchVerdict } from '../../src/lib/weather'
 
 const coordinates = { latitude: 47.6062, longitude: -122.3321 }
 const stationsUrl = 'https://api.weather.gov/test-stations'
@@ -83,4 +83,19 @@ it('formats Fahrenheit and Celsius with their expected precision', () => {
   expect(fahrenheit(0)).toBe(32)
   expect(formatTemperature(7.8, 'F')).toBe('46.04°F')
   expect(formatTemperature(7.8, 'C')).toBe('7.8°C')
+})
+
+it.each([
+  [32, 'cold'],
+  [32.01, 'porch'],
+  [46, 'porch'],
+  [46.99, 'porch'],
+  [47, 'meh'],
+  [50, 'meh'],
+  [50.01, 'warm'],
+  [51, 'warm'],
+])('matches the verdict to the displayed %s°F', (degrees, expected) => {
+  const celsius = (degrees - 32) * 5 / 9
+  expect(formatTemperature(celsius, 'F')).toBe(`${degrees}°F`)
+  expect(porchVerdict(celsius)).toBe(expected)
 })
